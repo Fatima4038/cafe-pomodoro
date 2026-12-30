@@ -204,7 +204,95 @@
     .ticket-name{ font-size:38px; }
     .page-label{ display:none; }
   }
+
+  /* ---- cafe scenes ---- */
+  html[data-scene="morning"] body,
+  html[data-scene="cat"] body,
+  html[data-scene="sunset"] body{
+    background-color:#2A1D14;
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+    background-attachment:fixed;
+  }
+  /* warm dark overlay + vignette so the ticket pops */
+  html[data-scene="morning"] body{
+    background-image:
+      radial-gradient(ellipse at center, rgba(43,26,14,0.18) 0%, rgba(43,26,14,0.55) 100%),
+      linear-gradient(rgba(58,34,16,0.28), rgba(58,34,16,0.38)),
+      url('assets/scene-morning.jpg');
+  }
+  html[data-scene="cat"] body{
+    background-image:
+      radial-gradient(ellipse at center, rgba(43,26,14,0.18) 0%, rgba(43,26,14,0.55) 100%),
+      linear-gradient(rgba(58,34,16,0.28), rgba(58,34,16,0.38)),
+      url('assets/scene-cat.jpg');
+  }
+  html[data-scene="sunset"] body{
+    background-image:
+      radial-gradient(ellipse at center, rgba(43,26,14,0.18) 0%, rgba(43,26,14,0.55) 100%),
+      linear-gradient(rgba(58,34,16,0.28), rgba(58,34,16,0.38)),
+      url('assets/scene-sunset.jpg');
+  }
+  /* on a scene, the torn-paper notches can't match the photo, so the
+     ticket becomes a clean card with a deeper shadow instead */
+  html:not([data-scene="paper"]) .zig{ display:none; }
+  html:not([data-scene="paper"]) .ticket{
+    border-radius:6px; overflow:hidden;
+    box-shadow:0 30px 70px -18px rgba(20,10,4,0.75), 0 6px 18px rgba(20,10,4,0.45);
+  }
+  html:not([data-scene="paper"]) .page-label{
+    color:#FFF6E3; text-shadow:0 1px 8px rgba(20,10,4,0.9), 0 0 2px rgba(20,10,4,0.9);
+  }
+
+  .scene-picker{
+    position:fixed; right:16px; bottom:16px; z-index:20;
+    display:flex; align-items:center; gap:2px;
+    background:rgba(35,26,18,0.72); backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    border:1px solid rgba(255,246,227,0.25); border-radius:999px;
+    padding:5px 8px; box-shadow:0 8px 24px rgba(20,10,4,0.35);
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .scene-picker .scene-label{
+    font-size:10px; letter-spacing:0.18em; text-transform:uppercase;
+    color:rgba(255,246,227,0.65); padding:0 6px 0 4px;
+  }
+  .scene-picker button{
+    font-family:'IBM Plex Mono', monospace; font-size:11px;
+    color:#FFF6E3; background:transparent; border:1px solid transparent;
+    border-radius:999px; padding:5px 9px; cursor:pointer; white-space:nowrap;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .scene-picker button:hover{ background:rgba(255,246,227,0.14); }
+  .scene-picker button[aria-pressed="true"]{
+    background:rgba(255,246,227,0.92); color:#2A1D14; font-weight:600;
+  }
+  .scene-picker button:focus-visible{
+    outline:2px solid var(--mustard); outline-offset:2px;
+  }
+  @media (max-width:640px){
+    /* picker centred at the bottom; extra body padding keeps it
+       clear of the ticket when the page scrolls */
+    body{ padding-bottom:84px; }
+    html[data-scene] body{ background-attachment:scroll; }
+    .scene-picker{
+      right:auto; left:50%; transform:translateX(-50%);
+      bottom:12px; max-width:calc(100vw - 16px); overflow-x:auto;
+    }
+    .scene-picker .scene-label{ display:none; }
+  }
 </style>
+<script>
+  // Restore the saved cafe scene before first paint (default: Sunset Tables).
+  (function(){
+    var scenes = ['morning','cat','sunset','paper'];
+    var saved = null;
+    try { saved = localStorage.getItem('cafeScene'); } catch(e){}
+    document.documentElement.dataset.scene =
+      scenes.indexOf(saved) >= 0 ? saved : 'sunset';
+  })();
+</script>
 </head>
 <body>
 
@@ -947,6 +1035,36 @@
     showStep('name');
   });
 })();
+</script>
+
+<nav class="scene-picker" aria-label="Cafe scene background">
+  <span class="scene-label" aria-hidden="true">scene</span>
+  <button type="button" data-scene-choice="morning" aria-pressed="false">Morning Counter</button>
+  <button type="button" data-scene-choice="cat" aria-pressed="false">Cat Window</button>
+  <button type="button" data-scene-choice="sunset" aria-pressed="false">Sunset Tables</button>
+  <button type="button" data-scene-choice="paper" aria-pressed="false">Plain Paper</button>
+</nav>
+<script>
+  // Scene picker: switch the cafe backdrop, remember the choice.
+  (function(){
+    'use strict';
+    var buttons = document.querySelectorAll('[data-scene-choice]');
+    function apply(scene){
+      document.documentElement.dataset.scene = scene;
+      buttons.forEach(function(btn){
+        btn.setAttribute('aria-pressed',
+          String(btn.dataset.sceneChoice === scene));
+      });
+    }
+    apply(document.documentElement.dataset.scene || 'sunset');
+    buttons.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var scene = btn.dataset.sceneChoice;
+        apply(scene);
+        try { localStorage.setItem('cafeScene', scene); } catch(e){}
+      });
+    });
+  })();
 </script>
 </body>
 </html>

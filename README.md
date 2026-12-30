@@ -1,9 +1,10 @@
 # Cafe Pomodoro ☕
 
-A cafe-themed Pomodoro timer in a single HTML file — order a drink,
-brew a focus session, take your break. No frameworks, no build step.
+A cafe-themed Pomodoro timer — order a drink, brew a focus session,
+take your break, all on a receipt ticket in a little illustrated cafe.
+No frameworks, no build step.
 
-**Live demo:** [cafe-pomodoro.netlify.app](https://cafe-pomodoro.netlify.app)
+**Live demo:** [fatima4038.github.io/cafe-pomodoro](https://fatima4038.github.io/cafe-pomodoro/)
 
 <!-- TODO: add a screenshot here, e.g. ![Cafe Pomodoro](screenshot.png) -->
 
@@ -24,12 +25,16 @@ brew a focus session, take your break. No frameworks, no build step.
   task labels and dates
 - Sound effects generated with the Web Audio API (no audio files),
   with a mute toggle
+- **Cafe scenes** — switch the backdrop between Morning Counter,
+  Cat Window, Sunset Tables, or the original Plain Paper; your
+  choice is remembered
 
 ## How to run
 
-Open `index.html` in any browser — no setup needed. (The main file
-used to be called `cafe-pomodoro (1).html`; it's `index.html` now so
-GitHub Pages / Netlify serve it directly.)
+Open `index.html` in any browser — no setup needed. Keep the
+`assets/` folder next to it; that's where the scene backgrounds live.
+(The main file used to be called `cafe-pomodoro (1).html`; it's
+`index.html` now so GitHub Pages serves it directly.)
 
 ## Design decisions I can talk about
 
@@ -50,16 +55,25 @@ GitHub Pages / Netlify serve it directly.)
 - **Old stats carry over.** History uses the same localStorage key as
   the first version, and entries without the new fields are treated
   as focus sessions, so upgrading loses nothing.
-- **Single file, embedded images.** Drink illustrations are base64
-  data URIs inside the HTML, so the whole app is one file you can
-  open anywhere. Trade-off: the file is ~500 KB.
+- **Embedded drink art, file-based scenes.** Drink illustrations are
+  base64 data URIs inside the HTML, so the ticket works anywhere.
+  The full-screen scene backgrounds are separate optimized JPGs in
+  `assets/` instead — embedding three photos would have bloated the
+  HTML by megabytes, and separate files let the browser cache them.
 
 ## Built with
 
-- HTML, CSS, vanilla JavaScript (single file)
+- HTML, CSS, vanilla JavaScript
 - IBM Plex Mono, Caveat & Archivo Black from Google Fonts
 - Web Audio API for sound, Notification API for alerts
-- localStorage for session history
+- localStorage for session history and scene choice
+
+## Credits
+
+Background scene artwork was found via Pinterest and belongs to its
+original artists — it's used here for a personal, non-commercial
+project only. All credit to the artists; happy to remove or credit
+by name on request.
 
 ## About
 
